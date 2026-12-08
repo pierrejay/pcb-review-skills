@@ -206,6 +206,20 @@ first instance. Fix: compare the instances flagged with one that matches the lib
 variant a name of its own (`<name>-2`) in the PCB and in the Footprint field of its symbols, save it in the
 library, carry the 3D model over.
 
+**48. Vias of a footprint missing (thermal vias under an exposed pad).** An EasyEDA footprint can hold `VIA`
+objects (`.efoo`); the importer drops them, and nothing shows until the drill comparison finds plated holes only on
+the EasyEDA side, grouped under a pad. Detect it at the inventory: `["VIA"` lines in the footprint files of the
+`.epro`. Fix: one through-hole pad per via, numbered like the pad it sits on (same net), copper layers only (vias
+are tented), drill and diameter of the `.efoo`; read the inner-plane Gerbers for its connection (no clearance ring
+around it = solid, pad-level zone connection set to solid). Proof: drill comparison without unmatched hole.
+
+**49. Pour connection set per net in EasyEDA.** A rule selector on a net (e.g. through-hole pads of the ground
+or supply net connected solid, its SMD pads with reliefs) does not translate; the Gerber diff shows rings or
+L-shaped gaps around the pads of that net only. Measure on the EasyEDA copper, per layer, net and pad type, the
+copper fraction on a ring just outside each pad (solid ≈ 1, reliefs ≈ spoke share), then write custom rules with
+`(constraint zone_connection solid | thermal_reliefs)` and conditions on `A.NetName` and `A.Pad_Type`, rather
+than pad-level overrides, which split a footprint shared by pads of different nets into variants.
+
 ## 2. Background
 
 ### Label anchors (pitfalls 13, 19, 36)

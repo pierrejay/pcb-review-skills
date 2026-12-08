@@ -122,7 +122,8 @@ Read from the raw import and from the unzipped `.epro` (`.epcb`, `.esch`, `proje
   shield net with thermal reliefs everywhere, a power plane with its own edge clearance);
 - footprint graphics on Edge.Cuts (circles = holes), non-ASCII silkscreen texts;
 - through-hole pads with a drill of a few micrometres (SMD pads imported as plated holes, pitfall 46); footprint
-  titles present more than once in `footprints` of `project.json` (pitfall 47);
+  titles present more than once in `footprints` of `project.json` (pitfall 47); `["VIA"` lines in the `.efoo`
+  footprint files (pitfall 48);
 - flags of the `.esch` that the import drops: "Add into BOM", "Convert to PCB";
 - 3D models: missing files, `3D Model Transform` of `project.json`;
 - schematic ↔ PCB connectivity of the import, compared group by group: the Shorts explain the groups that the
