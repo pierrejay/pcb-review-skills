@@ -189,6 +189,23 @@ any through-hole pad. Fix: "on the back" means SMD without `F.Cu` (step 2g).
 **45. An update that undoes a script's work.** It was run from a schematic or a board left open from before the
 script. Fix: KiCad closed while scripts write, and reloaded before any update from schematic.
 
+**46. Every SMD pad imported as a through-hole pad with a 0.001 mm drill, on all copper and mask layers, without
+paste.** Some EasyEDA Pro exports write a hole of 0.039 mil (`["ROUND", 0.03937, 0.03937]`) on top-layer pads
+where earlier exports of the same footprints wrote `["ROUND", 0, 0]`; the importer turns any non-zero hole into a
+plated hole (`*.Cu`, `*.Mask`, no `F.Paste`). Nothing shows on screen, but the drill file gets one hole per pad, the
+inner planes connect to every pad and the stencil loses those openings. Detect it at the inventory: through-hole
+pads whose drill is a few micrometres. Fix: SMD, drill 0, `F.Cu` + `F.Paste` + `F.Mask` (`B.*` for a pad of the
+bottom layer), on the footprints and on the free pads, before the paste step (3c), which needs the paste layer; then
+re-export the library (4c). Proof: a raw import of an older export of the same board, if there is one, gives the
+expected attribute and layers pad by pad; otherwise the paste and drill Gerbers of the EasyEDA export.
+
+**47. `lib_footprint_mismatch` on some instances of a footprint after the library export.** The EasyEDA project
+holds several footprints with the same title (versions of the supplier library, listed in `footprints` of
+`project.json`), with different pads or silkscreen; the importer keeps one name for all and step 1 saves only the
+first instance. Fix: compare the instances flagged with one that matches the library (pads, graphics); give each
+variant a name of its own (`<name>-2`) in the PCB and in the Footprint field of its symbols, save it in the
+library, carry the 3D model over.
+
 ## 2. Background
 
 ### Label anchors (pitfalls 13, 19, 36)
